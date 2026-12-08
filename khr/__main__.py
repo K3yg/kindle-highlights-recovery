@@ -151,12 +151,12 @@ def main(argv=None) -> int:
 
     p = sub.add_parser("list", help="list books in an annotation database")
     p.add_argument("--db", type=Path, required=True, help="ksdk_annotation_v1.db")
-    p.add_argument("--books", type=Path, nargs="*", help=".kfx files or folders, to show titles")
+    p.add_argument("--books", type=Path, nargs="*", help="book files (.kfx, .azw3, .mobi) or folders, to show titles")
 
     p = sub.add_parser("export", help="export from files you copied off the Kindle")
     p.add_argument("--db", type=Path, required=True, help="ksdk_annotation_v1.db")
     p.add_argument("--books", type=Path, nargs="+", required=True,
-                   help=".kfx files and/or folders containing them")
+                   help="book files (.kfx, .azw3, .mobi) and/or folders containing them")
     p.add_argument("--clippings", type=Path, help="My Clippings.txt to update "
                    "(default: <out>/My Clippings.txt)")
     common(p)

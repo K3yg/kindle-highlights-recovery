@@ -15,7 +15,8 @@ that database, matches each highlight against the book's text, and gives you:
 
 Everything runs on your computer and nothing is sent anywhere.
 
-> **Works with:** books you added yourself (Send to Kindle, sideloaded KFX).
+> **Works with:** books you added yourself (Send to Kindle, sideloaded KFX, and
+> DRM-free AZW3/MOBI files such as the ones calibre makes).
 > **Doesn't work with:** books bought from the Kindle Store. Those are DRM-protected,
 > so their text can't be decoded. They're listed, and skipped with a message.
 
@@ -201,7 +202,11 @@ Otherwise, unlock it and try again.
 be decoded.
 
 **"book file not found" / "not on the Kindle"**: the book isn't on the device any
-more (archived or deleted), or it's in a format other than KFX (PDF, AZW3, MOBI).
+more (archived or deleted), or it's in a format the tool can't read (PDF, for example).
+
+**AZW3 and MOBI books** are read without kfxlib (`khr/azw3.py`). Their highlight
+positions are byte offsets in the book's HTML, which the tool rebuilds the way the
+Kindle does. These books have no page numbers in the export.
 
 **A database other than `ksdk_annotation_v1.db`** (for example `_v2`): Amazon
 changed the format again. Please [open an issue](https://github.com/K3yg/kindle-highlights-recovery/issues).
@@ -223,6 +228,7 @@ python -m unittest -v        # no Kindle or book needed
 |---|---|
 | `khr/annotations.py` | reads the annotation database |
 | `khr/book.py` | opens a KFX book via kfxlib, resolves positions to text, pages, TOC |
+| `khr/azw3.py` | opens AZW3/MOBI books (KF8 reassembly, PalmDOC), resolves positions to text |
 | `khr/export.py` | combines both, attaches notes, writes JSON and Markdown |
 | `khr/clippings.py` | reads and appends to `My Clippings.txt` |
 | `khr/html_page.py` | book pages and the index |

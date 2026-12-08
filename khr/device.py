@@ -6,7 +6,7 @@ the offline mode: the rest of the tool is cross-platform.
 Which file is which book
 ------------------------
 Annotations are keyed by the book's ASIN, but sideloaded and Send-to-Kindle
-files are usually named "Title - Author.kfx", with no ASIN in sight. The only
+files are usually named "Title - Author.kfx" (or .azw3), with no ASIN in sight. The only
 reliable link is the ASIN written *inside* the file, so a book is identified
 by copying it once and searching its bytes. Copies are kept in a cache folder
 (with an index keyed by device path and size), so later runs copy only books
@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from .book import title_from_filename
+from .book import BOOK_EXTS, title_from_filename
 
 SCRIPT = Path(__file__).resolve().parent / "kindle_mtp.ps1"
 # Store ASINs ("B0" + 8) and personal-document ids (32 chars).
@@ -140,6 +140,7 @@ class DeviceBook:
     size: int
     asin: str | None = None   # set by identify(); None = no annotated book
     title: str = ""
+    ext: str = ".kfx"         # file type, for when the device hides the extension
 
     @property
     def name(self) -> str:
@@ -159,12 +160,17 @@ def parse_listing(items: list[dict]) -> list[DeviceBook]:
             continue
         name = it["path"].rsplit("/", 1)[-1]
         kind = (it.get("type") or "").upper()
-        stem = it["path"][:-4] if name.lower().endswith(".kfx") else it["path"]
-        # Explorer hides the extension but reports the type ("KFX File"). If
-        # the type is missing, fall back to "has a matching .sdr folder".
-        if "KFX" in kind or name.lower().endswith(".kfx") or (not kind and stem in sdr_names):
-            if not name.startswith("My Clippings"):
-                books.append(DeviceBook(it["path"], int(it.get("size") or 0)))
+        named = next((e for e in BOOK_EXTS if name.lower().endswith(e)), None)
+        stem = it["path"][:-len(named)] if named else it["path"]
+        # Explorer hides the extension but reports the type ("KFX File",
+        # "AZW3 File"). If the type is missing, fall back to "has a matching
+        # .sdr folder", assumed KFX.
+        typed = f".{kind.split()[0].lower()}" if kind.endswith(" FILE") else None
+        ext = named or (typed if typed in BOOK_EXTS else None)
+        if not ext and not kind and stem in sdr_names:
+            ext = ".kfx"
+        if ext and not name.startswith("My Clippings"):
+            books.append(DeviceBook(it["path"], int(it.get("size") or 0), ext=ext))
     books.sort(key=lambda b: b.display_title.lower())
     return books
 
@@ -223,11 +229,12 @@ class Cache:
             self.save()
 
     def _target_name(self, book: DeviceBook) -> str:
-        name = book.name if book.name.lower().endswith(".kfx") else book.name + ".kfx"
+        ext = book.ext
+        name = book.name if book.name.lower().endswith(ext) else book.name + ext
         used = {e.get("local") for p, e in self.data.items() if p != book.path}
-        stem, n = name[:-4], 2
+        stem, n = name[:-len(ext)], 2
         while name in used:
-            name, n = f"{stem} ({n}).kfx", n + 1
+            name, n = f"{stem} ({n}){ext}", n + 1
         return name
 
     def fetch(self, books: list[DeviceBook], log: Callable[[str], None] = print,

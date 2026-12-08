@@ -12,6 +12,7 @@ let the most local copy win, and drop anything a local edit marks as deleted.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -61,9 +62,17 @@ class BookAnnotations:
         return max(stamps) if stamps else None
 
 
+_BOOK_ID = re.compile(r"^(.+?)-(?:PDOC|EBOK|EBSP|MAGZ|NWPR)-")
+
+
 def asin_from_book_id(book_id: str | None) -> str:
-    """'B01ABCDEFG-PDOC-CR!XYZ-0' -> 'B01ABCDEFG'."""
-    return (book_id or "").split("-", 1)[0]
+    """'B01ABCDEFG-PDOC-CR!XYZ-0' -> 'B01ABCDEFG'.
+
+    Books converted with calibre use a UUID as their ASIN, which has dashes
+    of its own: 'b2ff3ed5-...-d906c13fa00c-EBOK-Title:D3FA6D79-0'.
+    """
+    m = _BOOK_ID.match(book_id or "")
+    return m.group(1) if m else (book_id or "").split("-", 1)[0]
 
 
 def _ms_to_datetime(value) -> datetime | None:

@@ -1,4 +1,4 @@
-"""Open a KFX book with kfxlib and turn annotation positions into text.
+"""Open a KFX book with kfxlib (AZW3/MOBI: see khr.azw3) and turn annotation positions into text.
 
 A Kindle annotation is stored as a range of KFX positions. The book's text is
 split into blocks (paragraphs, headings, ...), each starting at a position and
@@ -21,6 +21,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 OBJECT_REPLACEMENT = "￼"
+# Book files the tool can read: KFX via kfxlib, the others via khr.azw3.
+BOOK_EXTS = (".kfx", ".azw3", ".azw", ".mobi")
 
 
 class BookError(Exception):
@@ -153,7 +155,7 @@ def title_from_filename(name: str) -> tuple[str, list[str]]:
     Sideloaded books are often named "Title, Article - Author"; move the
     trailing article back to the front.
     """
-    stem = Path(name).stem if name.lower().endswith(".kfx") else name
+    stem = Path(name).stem if name.lower().endswith(BOOK_EXTS) else name
     stem = re.sub(r"_[A-Z0-9]{10,}$", "", stem)          # trailing _ASIN
     title, authors = stem, []
     if " - " in stem:
@@ -291,6 +293,9 @@ def open_book(path: str | Path) -> Book:
     path = Path(path)
     if not path.is_file():
         raise BookError(f"Book file not found: {path}")
+    from . import azw3
+    if azw3.is_mobi(path):
+        return azw3.open_book(path)
     with _quiet():
         try:
             blocks = _read_blocks(path)

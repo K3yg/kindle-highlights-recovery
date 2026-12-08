@@ -6,7 +6,7 @@ from pathlib import Path
 
 from . import clippings, export, html_page
 from .annotations import BookAnnotations
-from .book import BookDRMError, BookError, file_contains_asin, open_book
+from .book import BOOK_EXTS, BookDRMError, BookError, file_contains_asin, open_book
 
 FORMATS = ("html", "md", "json")
 
@@ -24,16 +24,16 @@ class Result:
 
 
 def find_local_books(paths: list[Path], asins: set[str]) -> dict[str, Path]:
-    """Map ASIN -> .kfx file by looking for the ASIN inside each file.
+    """Map ASIN -> book file by looking for the ASIN inside each file.
 
-    paths may mix .kfx files and folders (searched recursively).
+    paths may mix book files and folders (searched recursively).
     """
     files = []
     for p in paths:
         p = Path(p)
         if p.is_dir():
-            files += sorted(p.rglob("*.kfx"))
-        elif p.suffix.lower() == ".kfx":
+            files += sorted(f for f in p.rglob("*") if f.suffix.lower() in BOOK_EXTS)
+        elif p.suffix.lower() in BOOK_EXTS:
             files.append(p)
     found: dict[str, Path] = {}
     for f in files:
