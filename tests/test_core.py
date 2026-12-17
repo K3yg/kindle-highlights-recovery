@@ -111,6 +111,15 @@ class Database(unittest.TestCase):
         self.assertEqual(len(b.bookmarks), 1)
         self.assertEqual(b.highlights[0].created.year, 2026)
 
+    def test_created_falls_back_to_last_modified(self):
+        # Kindle for Windows: no created_time in the payload, only last_modified.
+        raw = json.dumps({"type": "HIGHLIGHT", "last_modified": 1782000000000,
+                          "start_position": {"shortPosition": 1},
+                          "end_position": {"shortPosition": 9}})
+        a = annotations._parse_payload(raw, 1, ASIN, "w")
+        self.assertIsNotNone(a.created)
+        self.assertEqual(a.created, a.modified)
+
 
 def export(*quotes):
     return BookExport(ASIN, "Moby-Dick", ["Herman Melville"], list(quotes))

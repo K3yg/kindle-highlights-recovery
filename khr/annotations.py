@@ -117,7 +117,9 @@ def _parse_payload(raw: str, dataset, asin: str, ann_id: str) -> Annotation | No
         kind=kind,
         start=min(start, end),
         end=max(start, end),
-        created=_ms_to_datetime(p.get("created_time")),
+        # The Kindle for Windows app leaves created_time empty and only
+        # stores last_modified, so fall back to it (issue #2).
+        created=_ms_to_datetime(p.get("created_time") or p.get("last_modified")),
         modified=_ms_to_datetime(p.get("last_modified") or p.get("created_time")),
         note=str(meta.get("note_text") or ""),
         color=str(meta.get("mchl_color") or meta.get("color") or ""),
