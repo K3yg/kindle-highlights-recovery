@@ -25,6 +25,7 @@ Everything runs on your computer and nothing is sent anywhere.
 ## Contents
 
 - [Quick start (Windows)](#quick-start-windows)
+- [No cable: the Kindle app for Windows](#no-cable-the-kindle-app-for-windows)
 - [macOS and Linux](#macos-and-linux)
 - [Command line](#command-line)
 - [What you get](#what-you-get)
@@ -38,8 +39,15 @@ Everything runs on your computer and nothing is sent anywhere.
 
 ## Quick start (Windows)
 
-On Windows the app reads the Kindle directly over USB. You don't need to copy
-anything by hand.
+On Windows the app reads your highlights from either of two places, so you don't
+need to copy anything by hand:
+
+- **Kindle (USB):** the Kindle itself, plugged in with a cable.
+- **Kindle app:** the [Kindle app for Windows](#no-cable-the-kindle-app-for-windows),
+  after the Kindle syncs over Wi-Fi. No cable needed.
+
+Pick one with the buttons at the top of the window. **Help** (top-right corner)
+explains how each one works.
 
 1. **Install Python 3.10 or newer** from [python.org](https://www.python.org/downloads/).
    In the installer, tick **"Add python.exe to PATH"**.
@@ -75,6 +83,32 @@ file names usually don't carry it). The copies are cached in
 The first time, the app starts from the Kindle's own `My Clippings.txt`, so the
 entries it wrote before the firmware change are kept. After that it only adds
 what's missing and never duplicates an entry.
+
+## No cable: the Kindle app for Windows
+
+The Kindle app for Windows keeps the same highlight database as the Kindle, so
+the app can read your highlights from it instead of from the device. Thanks to
+`xl743` for working this out in #2.
+
+1. On the Kindle, turn on Wi-Fi and sync (**Settings → Sync Your Kindle**).
+2. Install the **Kindle app for Windows** from the Microsoft Store and sign in
+   with the same Amazon account.
+3. In the Kindle app, download the books you highlighted.
+4. Open Kindle Highlights Recovery and choose **Kindle app** at the top.
+
+The app reads everything from
+`%LocalAppData%\Packages\AMZNKindle.AmazonKindleReadingApp_…\LocalState`:
+
+| What | Where |
+|---|---|
+| The annotation database | `annotations\internal\amzn1.account.<ID>\ksdk_annotation_v1.db` |
+| The books | `Classic\Content`, KFX files named `.azw` |
+
+The database is copied before reading, so the Kindle app can stay open. The
+books are copied with a `.kfx` extension into `Kindle Highlights\.kindle-app`.
+Books you highlighted but haven't downloaded in the app show up as **not
+downloaded in the app**. As with the USB route, books bought from the Kindle
+Store are DRM-protected and get skipped.
 
 ## macOS and Linux
 
@@ -196,7 +230,11 @@ fails, open File Explorer: the Kindle should appear under *This PC*.
 
 **"Annotation folder not found"**: the Kindle may be on older firmware that
 still writes `My Clippings.txt` itself, in which case you don't need this tool.
-Otherwise, unlock it and try again.
+Otherwise, unlock it and try again. If your Kindle doesn't show a `system`
+folder at all, use the [Kindle app](#no-cable-the-kindle-app-for-windows) instead.
+
+**"The Kindle app has no highlights yet"**: sync the Kindle over Wi-Fi, then open
+the Kindle app and give it a moment to sync before clicking **Read again**.
 
 **"DRM-protected, skipped"**: it's a Kindle Store purchase, and its text can't
 be decoded.

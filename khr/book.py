@@ -309,6 +309,22 @@ def open_book(path: str | Path) -> Book:
     return Book(path, title, authors, blocks, pages, toc)
 
 
+def read_title(path: str | Path, fallback: str | None = None) -> str:
+    """The book's title from its own metadata, else fallback or its file name."""
+    path = Path(path)
+    from . import azw3
+    if not azw3.is_mobi(path):
+        with _quiet():
+            try:
+                yj_book, _, _ = _kfxlib()
+                md = yj_book.YJ_Book(str(path)).get_metadata()
+                if md.title:
+                    return clean_title(md.title, [a for a in (md.authors or []) if a])
+            except Exception:
+                pass
+    return fallback or title_from_filename(path.name)[0]
+
+
 def file_contains_asin(path: str | Path, asin: str) -> bool:
     try:
         return asin.encode("ascii") in Path(path).read_bytes()

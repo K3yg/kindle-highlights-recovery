@@ -27,18 +27,29 @@ STRINGS: dict[str, dict[str, str]] = {
         "export_1": "Export 1 book",
         "export_n": "Export {n} books",
         "export_none": "Export",
-        "refresh": "↻ Read Kindle again",
+        "refresh": "↻ Read again",
         "save_to": "Saving to:",
         "change": "Change…",
         "open_folder": "Open folder",
         "details_show": "Show details ▾",
         "details_hide": "Hide details ▴",
-        "use_files": "No Kindle at hand? Use files copied from it…",
+        "src_usb": "Kindle (USB)",
+        "src_app": "Kindle app",
+        "src_files": "Folder…",
+        "help": "Help",
         "hint": "Tick the books you want and click Export, or double-click a book to export just that one.",
         # states
         "waiting": "Plug in your Kindle with a USB cable and unlock it. It's detected automatically.",
-        "no_device_support": "Reading the Kindle over USB only works on Windows. "
-                             "Copy the files off the Kindle (see README) and choose them below.",
+        "no_device_support": "Reading the Kindle directly only works on Windows. "
+                             "Copy the files off the Kindle (see README) and choose Folder….",
+        "app_reading": "Reading highlights from the Kindle app…",
+        "app_ready": "{h} books with highlights in the Kindle app, {n} of them downloaded.",
+        "app_missing": "The Kindle app for Windows isn't installed. Get it from the Microsoft Store, "
+                       "sign in and download your books. See Help.",
+        "app_no_db": "The Kindle app has no highlights yet. Sync your Kindle over Wi-Fi, "
+                     "then open the app and let it sync.",
+        "titles": "Reading book titles ({i} of {n})…",
+        "files_waiting": "Choose a folder with files copied from the Kindle.",
         "reading_db": "Reading highlights from the Kindle…",
         "listing": "Looking at the books on the Kindle…",
         "identifying": "Identifying books ({i} of {n})… only slow the first time.",
@@ -58,6 +69,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "st_working": "exporting…",
         "st_checking": "checking…",
         "st_not_on_kindle": "not on the Kindle",
+        "st_not_downloaded": "not downloaded in the app",
         # dialogs & log
         "pick_folder": "Choose the folder with the files copied from the Kindle",
         "pick_db": "Choose the annotation database (ksdk_annotation_v1.db)",
@@ -82,17 +94,28 @@ STRINGS: dict[str, dict[str, str]] = {
         "export_1": "Exportar 1 livro",
         "export_n": "Exportar {n} livros",
         "export_none": "Exportar",
-        "refresh": "↻ Ler o Kindle de novo",
+        "refresh": "↻ Ler de novo",
         "save_to": "Salvando em:",
         "change": "Alterar…",
         "open_folder": "Abrir pasta",
         "details_show": "Mostrar detalhes ▾",
         "details_hide": "Ocultar detalhes ▴",
-        "use_files": "Sem o Kindle por perto? Usar arquivos copiados dele…",
+        "src_usb": "Kindle (USB)",
+        "src_app": "App Kindle",
+        "src_files": "Pasta…",
+        "help": "Ajuda",
         "hint": "Marque os livros e clique em Exportar, ou dê dois cliques num livro para exportar só ele.",
         "waiting": "Conecte o Kindle no cabo USB e desbloqueie a tela. Ele é detectado sozinho.",
-        "no_device_support": "Ler o Kindle pelo USB só funciona no Windows. "
-                             "Copie os arquivos do Kindle (veja o README) e escolha-os abaixo.",
+        "no_device_support": "Ler o Kindle direto só funciona no Windows. "
+                             "Copie os arquivos do Kindle (veja o README) e escolha Pasta….",
+        "app_reading": "Lendo os grifos do app Kindle…",
+        "app_ready": "{h} livros com grifos no app Kindle, {n} deles baixados.",
+        "app_missing": "O app Kindle para Windows não está instalado. Baixe na Microsoft Store, "
+                       "entre na sua conta e baixe os livros. Veja a Ajuda.",
+        "app_no_db": "O app Kindle ainda não tem grifos. Sincronize o Kindle pelo Wi-Fi, "
+                     "depois abra o app e deixe ele sincronizar.",
+        "titles": "Lendo os títulos ({i} de {n})…",
+        "files_waiting": "Escolha uma pasta com arquivos copiados do Kindle.",
         "reading_db": "Lendo os grifos do Kindle…",
         "listing": "Vendo os livros do Kindle…",
         "identifying": "Identificando livros ({i} de {n})… só demora na primeira vez.",
@@ -111,6 +134,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "st_working": "exportando…",
         "st_checking": "verificando…",
         "st_not_on_kindle": "não está no Kindle",
+        "st_not_downloaded": "não baixado no app",
         "pick_folder": "Escolha a pasta com os arquivos copiados do Kindle",
         "pick_db": "Escolha o banco de anotações (ksdk_annotation_v1.db)",
         "no_db_in_folder": "Não achei o banco de anotações (ksdk_annotation_v1.db) nessa pasta. Escolher agora?",
@@ -122,6 +146,64 @@ STRINGS: dict[str, dict[str, str]] = {
         "log_drm": "Este livro foi comprado na loja Kindle e tem DRM; o texto não pode ser lido.",
         "log_summary": "{ok} de {n} exportados → {out}",
     },
+}
+
+# The Help window: (heading, paragraph) pairs.
+HELP: dict[str, list[tuple[str, str]]] = {
+    "en": [
+        ("How it works",
+         "Since a firmware update in mid-2026 (around 5.19), Kindles no longer add new highlights to My Clippings.txt, "
+         "but they still save them in a database. This app reads that database, finds each "
+         "highlight's text in the book and rebuilds your highlights."),
+        ("Kindle (USB)",
+         "Plug the Kindle in with a cable and unlock it. It's found by itself. The app reads "
+         "system\\ksdk\\.annotations\\…\\ksdk_annotation_v1.db and the books in documents. "
+         "If your Kindle doesn't show a system folder, use the Kindle app instead."),
+        ("Kindle app (no cable)",
+         "1. On the Kindle, turn on Wi-Fi and sync (Settings → Sync Your Kindle).\n"
+         "2. Install the Kindle app for Windows from the Microsoft Store and sign in with the "
+         "same Amazon account.\n"
+         "3. Download the books you highlighted in the app.\n"
+         "4. Choose Kindle app here. The highlights and books are read from "
+         "%LocalAppData%\\Packages\\AMZNKindle.AmazonKindleReadingApp_…\\LocalState, "
+         "with nothing to copy by hand."),
+        ("Folder",
+         "Files you copied off the Kindle yourself: the ksdk_annotation_v1.db database and "
+         "the books. Works on any system."),
+        ("Where it saves",
+         "In the folder under Saving to: an HTML page, a Markdown file and a JSON file per "
+         "book, an index page, and an up-to-date My Clippings.txt. Nothing is sent anywhere."),
+        ("Books bought from the Kindle Store",
+         "They're DRM-protected, so their text can't be read and they're skipped. Sideloaded "
+         "books and documents sent to your Kindle work."),
+    ],
+    "pt": [
+        ("Como funciona",
+         "Desde uma atualização de firmware em meados de 2026 (por volta da 5.19), o Kindle não coloca mais os grifos novos no My Clippings.txt, "
+         "mas continua salvando num banco de dados. Este app lê esse banco, acha o texto de "
+         "cada grifo no livro e monta seus grifos de novo."),
+        ("Kindle (USB)",
+         "Conecte o Kindle no cabo e desbloqueie a tela. Ele é encontrado sozinho. O app lê "
+         "system\\ksdk\\.annotations\\…\\ksdk_annotation_v1.db e os livros em documents. "
+         "Se o seu Kindle não mostra a pasta system, use o app Kindle."),
+        ("App Kindle (sem cabo)",
+         "1. No Kindle, ligue o Wi-Fi e sincronize (Configurações → Sincronizar o Kindle).\n"
+         "2. Instale o app Kindle para Windows pela Microsoft Store e entre com a mesma conta "
+         "da Amazon.\n"
+         "3. Baixe no app os livros que você grifou.\n"
+         "4. Escolha App Kindle aqui. Os grifos e os livros são lidos de "
+         "%LocalAppData%\\Packages\\AMZNKindle.AmazonKindleReadingApp_…\\LocalState, "
+         "sem copiar nada à mão."),
+        ("Pasta",
+         "Arquivos que você mesmo copiou do Kindle: o banco ksdk_annotation_v1.db e os "
+         "livros. Funciona em qualquer sistema."),
+        ("Onde salva",
+         "Na pasta em Salvando em: uma página HTML, um Markdown e um JSON por livro, uma "
+         "página de índice e um My Clippings.txt atualizado. Nada é enviado pra lugar nenhum."),
+        ("Livros comprados na loja Kindle",
+         "Eles têm DRM, então o texto não pode ser lido e eles são pulados. Livros "
+         "carregados por você e documentos enviados pro Kindle funcionam."),
+    ],
 }
 
 # Strings used inside the exported HTML pages and Markdown.
@@ -231,3 +313,7 @@ def t(key: str, **fmt) -> str:
 
 def page_strings(lang: str | None = None) -> dict[str, str]:
     return PAGE[normalize(lang or _current)]
+
+
+def help_sections() -> list[tuple[str, str]]:
+    return HELP[_current]
