@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from khr import annotations, clippings, html_page
+from khr import annotations, clippings, html_page, kindle_app
 from khr.annotations import Annotation, BookAnnotations
 from khr.book import Block, clean_title, page_at, resolve_text, title_from_filename
 from khr.export import BookExport, Quote, attach_notes
@@ -110,6 +110,58 @@ class Database(unittest.TestCase):
         self.assertEqual([(n.id, n.note) for n in b.notes], [("b", "a thought")])
         self.assertEqual(len(b.bookmarks), 1)
         self.assertEqual(b.highlights[0].created.year, 2026)
+
+    def test_created_falls_back_to_last_modified(self):
+        # Kindle for Windows: no created_time in the payload, only last_modified.
+        raw = json.dumps({"type": "HIGHLIGHT", "last_modified": 1782000000000,
+                          "start_position": {"shortPosition": 1},
+                          "end_position": {"shortPosition": 9}})
+        a = annotations._parse_payload(raw, 1, ASIN, "w")
+        self.assertIsNotNone(a.created)
+        self.assertEqual(a.created, a.modified)
+
+
+class KindleApp(unittest.TestCase):
+    """The Kindle app for Windows, read from a fake LocalState folder."""
+
+    def make_state(self, d: Path) -> Path:
+        state = d / "Packages" / (kindle_app.PACKAGE_PREFIX + "abc") / "LocalState"
+        acc = state / "annotations" / "internal" / "amzn1.account.TEST"
+        acc.mkdir(parents=True)
+        make_db(acc / "ksdk_annotation_v1.db")
+        content = state / "Classic" / "Content"
+        (content / "sub").mkdir(parents=True)
+        (content / f"{ASIN}_EBOK.azw").write_bytes(b"kfx bytes")            # ASIN in the name
+        (content / "sub" / "book.azw").write_bytes(b"xx B000000OTHER yy")   # ASIN inside
+        (content / "notes.txt").write_text("not a book")
+        return state
+
+    def test_finds_database_books_and_prepares_kfx(self):
+        import os
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            state = self.make_state(d)
+            with mock.patch.dict(os.environ, {"LOCALAPPDATA": str(d)}):
+                self.assertEqual(kindle_app.folder(), state)
+            db = kindle_app.find_database(state)
+            self.assertEqual(db.name, "ksdk_annotation_v1.db")
+            copy = kindle_app.snapshot_database(db, d / "work")
+            self.assertIn(ASIN, annotations.load(copy))
+            found = kindle_app.find_books(state, {ASIN, "B000000OTHER", "B000000NONE"})
+            self.assertEqual(found[ASIN].name, f"{ASIN}_EBOK.azw")
+            self.assertEqual(found["B000000OTHER"].name, "book.azw")
+            self.assertNotIn("B000000NONE", found)
+            kfx = kindle_app.prepare(found[ASIN], d / "cache")
+            self.assertEqual(kfx.suffix, ".kfx")
+            self.assertEqual(kfx.read_bytes(), b"kfx bytes")
+
+    def test_not_installed(self):
+        import os
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            with mock.patch.dict(os.environ, {"LOCALAPPDATA": d}):
+                self.assertIsNone(kindle_app.folder())
 
 
 def export(*quotes):
