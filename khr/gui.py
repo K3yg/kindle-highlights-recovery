@@ -2,7 +2,7 @@
 
 Pick where the highlights come from at the top:
 
-- Kindle (USB), Windows: found by itself once plugged in and unlocked.
+- Kindle (USB): found by itself once plugged in and unlocked.
 - Kindle app, Windows: the Kindle app for Windows, after the Kindle syncs over
   Wi-Fi. No cable and nothing to copy (see kindle_app.py).
 - Folder: files copied off the device by hand, on any system.
@@ -75,7 +75,11 @@ class App:
         self.out = tk.StringVar(value=settings.get("out") or str(default_out))
         self.search = tk.StringVar()
         self.lang = tk.StringVar(value=i18n.LANGUAGES[i18n.get()])
-        self.sources = ["usb", "app", "files"] if device.supported() else ["files"]
+        self.sources = ["files"]
+        if sys.platform == "win32":
+            self.sources.insert(0, "app")
+        if device.supported():
+            self.sources.insert(0, "usb")
         saved = settings.get("source")
         if saved in self.sources and saved != "files":
             first = saved
