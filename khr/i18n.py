@@ -40,8 +40,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "hint": "Tick the books you want and click Export, or double-click a book to export just that one.",
         # states
         "waiting": "Plug in your Kindle with a USB cable and unlock it. It's detected automatically.",
-        "no_device_support": "Reading the Kindle directly only works on Windows. "
-                             "Copy the files off the Kindle (see README) and choose Folder….",
+        "no_device_support": "Reading the Kindle directly needs libmtp (see README). Install it and "
+                             "reopen the app, or copy the files off the Kindle and choose Folder….",
         "app_reading": "Reading highlights from the Kindle app…",
         "app_ready": "{h} books with highlights in the Kindle app, {n} of them downloaded.",
         "app_missing": "The Kindle app for Windows isn't installed. Get it from the Microsoft Store, "
@@ -106,8 +106,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "help": "Ajuda",
         "hint": "Marque os livros e clique em Exportar, ou dê dois cliques num livro para exportar só ele.",
         "waiting": "Conecte o Kindle no cabo USB e desbloqueie a tela. Ele é detectado sozinho.",
-        "no_device_support": "Ler o Kindle direto só funciona no Windows. "
-                             "Copie os arquivos do Kindle (veja o README) e escolha Pasta….",
+        "no_device_support": "Ler o Kindle direto precisa da libmtp (veja o README). Instale e abra "
+                             "o app de novo, ou copie os arquivos do Kindle e escolha Pasta….",
         "app_reading": "Lendo os grifos do app Kindle…",
         "app_ready": "{h} livros com grifos no app Kindle, {n} deles baixados.",
         "app_missing": "O app Kindle para Windows não está instalado. Baixe na Microsoft Store, "

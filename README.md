@@ -112,10 +112,40 @@ Store are DRM-protected and get skipped.
 
 ## macOS and Linux
 
-Exporting works on any system. Only the automatic copying from the device is
-Windows-only, so on macOS and Linux you copy two things off the Kindle yourself.
+With [libmtp](https://libmtp.sourceforge.net/) installed, the app and `sync` read
+the Kindle over USB, as on Windows. Without it, you can still
+[copy the files yourself](#copying-the-files-yourself).
 
-### 1. Copy the files
+```bash
+brew install libmtp                 # macOS (Homebrew)
+sudo apt install libmtp9            # Debian and Ubuntu (libmtp9t64 on recent versions)
+
+git clone https://github.com/K3yg/kindle-highlights-recovery.git
+cd kindle-highlights-recovery
+python3 -m venv .venv && source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+
+# Plug in the Kindle, unlock it, then:
+python3 -m khr sync                 # from the terminal
+python3 -m khr gui                  # or the graphical app
+```
+
+- Quit calibre, OpenMTP and anything else that uses the Kindle first. Only one
+  program can be connected to it at a time.
+- The Kindle is only read. Nothing on it is changed.
+- On Linux, libmtp's device rules give access to whoever is logged in at the
+  computer. Over SSH you may get "can't be opened", because the user has no
+  permission for the USB device.
+- Tested on macOS and Debian 13 with a 12th generation Paperwhite.
+
+The GUI uses Tkinter. If it's missing, install `python-tk` with Homebrew or your
+Linux distribution's `python3-tk` package.
+
+### Copying the files yourself
+
+Kindles that show up as a USB drive don't use MTP, so use this for them too.
+
+**1. Copy the files**
 
 Connect the Kindle and copy:
 
@@ -141,22 +171,15 @@ Put everything in one folder, for example:
 └── Another Book - Author.kfx
 ```
 
-### 2. Install and run
+**2. Run it**
 
 ```bash
-git clone https://github.com/K3yg/kindle-highlights-recovery.git
-cd kindle-highlights-recovery
-python3 -m pip install -r requirements.txt
-
 # Graphical app: click "Use files copied from it…" and pick the folder.
 python3 -m khr gui
 
 # Or from the terminal:
 python3 -m khr export --db ~/kindle-backup/ksdk_annotation_v1.db --books ~/kindle-backup
 ```
-
-The GUI uses Tkinter. If it's missing on Linux, install your distribution's
-`python3-tk` package.
 
 ## Command line
 
@@ -165,7 +188,7 @@ Run these from the project folder.
 ```bash
 python -m khr gui                                  # the graphical app (also the default)
 
-# Windows, Kindle connected: copy what's needed and export everything
+# Kindle connected: copy what's needed and export everything
 python -m khr sync
 python -m khr sync --asin B0EXAMPLE123 --out D:\Highlights
 
@@ -226,7 +249,12 @@ Kindle Highlights/
 
 **"No Kindle found"**: unlock the Kindle and make sure the cable carries data
 (some cables only charge). Wait a few seconds after plugging in. If it still
-fails, open File Explorer: the Kindle should appear under *This PC*.
+fails on Windows, open File Explorer: the Kindle should appear under *This PC*.
+
+**"The Kindle is plugged in but can't be opened"** (macOS, Linux): another program
+has it open, or an earlier connection was closed. Some Kindles stop responding
+when that happens. Quit the other program, then unplug the Kindle and plug it in
+again.
 
 **"Annotation folder not found"**: the Kindle may be on older firmware that
 still writes `My Clippings.txt` itself, in which case you don't need this tool.
@@ -270,12 +298,13 @@ python -m unittest -v        # no Kindle or book needed
 | `khr/export.py` | combines both, attaches notes, writes JSON and Markdown |
 | `khr/clippings.py` | reads and appends to `My Clippings.txt` |
 | `khr/html_page.py` | book pages and the index |
-| `khr/device.py`, `khr/kindle_mtp.ps1` | Windows: copying files from the Kindle over MTP |
+| `khr/device.py` | copying files from the Kindle over MTP |
+| `khr/kindle_mtp.ps1`, `khr/libmtp.py` | the MTP side of that: Windows, and macOS/Linux |
 | `khr/gui.py`, `khr/__main__.py` | the app and the command line |
 | `khr/i18n.py` | English and Portuguese strings, saved settings |
 
-Contributions are welcome. A macOS/Linux device backend (for example via
-libmtp) and other export formats would be especially useful.
+Contributions are welcome. Testing with other Kindle models and other export
+formats would be especially useful.
 
 ## Credits and license
 

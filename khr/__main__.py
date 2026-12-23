@@ -146,7 +146,7 @@ def main(argv=None) -> int:
         p.add_argument("--lang", choices=sorted(i18n.LANGUAGES), default=i18n.get(),
                        help="language of the HTML/Markdown pages (default: system language)")
 
-    p = sub.add_parser("sync", help="Windows: read everything straight from a connected Kindle")
+    p = sub.add_parser("sync", help="read everything straight from a connected Kindle")
     common(p)
 
     p = sub.add_parser("list", help="list books in an annotation database")

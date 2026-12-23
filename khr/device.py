@@ -1,7 +1,8 @@
-"""Copy files off a USB-connected Kindle (Windows, via MTP + PowerShell).
+"""Copy files off a USB-connected Kindle over MTP.
 
-On macOS and Linux, copy the files by hand instead (see the README) and use
-the offline mode: the rest of the tool is cross-platform.
+Windows uses PowerShell (kindle_mtp.ps1); macOS and Linux use libmtp
+(libmtp.py). Without libmtp, copy the files by hand instead (see the README)
+and use the offline mode.
 
 Which file is which book
 ------------------------
@@ -25,6 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from . import libmtp
 from .book import BOOK_EXTS, title_from_filename
 
 SCRIPT = Path(__file__).resolve().parent / "kindle_mtp.ps1"
@@ -38,13 +40,17 @@ class DeviceError(Exception):
 
 
 def supported() -> bool:
-    return sys.platform == "win32"
+    return sys.platform == "win32" or libmtp.kindle() is not None
+
+
+def _run_libmtp(action: str, params: dict, on_event: Callable[[dict], None] | None = None) -> dict:
+    try:
+        return libmtp.run(action, params, on_event)
+    except libmtp.LibmtpError as exc:
+        raise DeviceError(str(exc)) from exc
 
 
 def _command(action: str, **params) -> list[str]:
-    if not supported():
-        raise DeviceError("Reading the Kindle directly is only supported on Windows. "
-                          "Copy the files by hand and use offline mode.")
     cmd = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
            "-File", str(SCRIPT), "-Action", action]
     for key, value in params.items():
@@ -64,6 +70,8 @@ def _parse_final(out: str, err: str, code: int) -> dict:
 
 
 def _run(action: str, timeout: int = 600, **params) -> dict:
+    if sys.platform != "win32":
+        return _run_libmtp(action, params)
     cmd = _command(action, **params)
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     proc = subprocess.run(cmd, capture_output=True, timeout=timeout, creationflags=flags)
@@ -73,6 +81,8 @@ def _run(action: str, timeout: int = 600, **params) -> dict:
 
 def _run_stream(action: str, on_event: Callable[[dict], None], **params) -> dict:
     """Like _run, but calls on_event for every {"event": ...} line as it arrives."""
+    if sys.platform != "win32":
+        return _run_libmtp(action, params, on_event)
     cmd = _command(action, **params)
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
