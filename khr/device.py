@@ -300,33 +300,42 @@ def identify(books: list[DeviceBook], asins: set[str], work: Path,
              log: Callable[[str], None] = print) -> Cache:
     """Set .asin on every book that has annotations.
 
-    Copies (once) only what's needed: books whose name has no ASIN, and only
-    until every annotated ASIN has been found.
+    A filename carrying an ASIN is a strong hint for which file to check
+    first, but it isn't proof: a box set or omnibus can keep an old,
+    ASIN-bearing filename after its content was replaced by a different
+    edition. So every candidate is confirmed against what its bytes
+    actually contain; a name that turns out wrong goes back into the
+    search instead of being silently reported as the wrong book later.
+
+    Copies (once) only what's needed: books whose content isn't already
+    cached, and only until every annotated ASIN has been found.
     """
     cache = Cache(work)
-    unknown: list[DeviceBook] = []
+    pool: list[DeviceBook] = []          # named hits first (likeliest to match)
+    unknown: list[DeviceBook] = []       # no ASIN in the name at all
     for b in books:
         b.title = cache.title(b)
         in_name = asins_in_name(b.path)
         hit = next((a for a in in_name if a in asins), None)
         if hit:
-            b.asin = hit
+            pool.append(b)
         elif in_name:
             b.asin = None                       # an ASIN with no annotations
         else:
             unknown.append(b)
+    pool += unknown
 
     # Cached copies first: free to check.
-    for b in [b for b in unknown if cache.local(b)]:
+    for b in [b for b in pool if cache.local(b)]:
         b.asin = asin_in_file(cache.local(b), asins)
-        unknown.remove(b)
+        pool.remove(b)
 
     found = {b.asin for b in books if b.asin}
-    total, done = len(unknown), 0
+    total, done = len(pool), 0
     if progress:
         progress(0, total)
-    while unknown and not asins <= found:
-        batch, unknown = unknown[:BATCH], unknown[BATCH:]
+    while pool and not asins <= found:
+        batch, pool = pool[:BATCH], pool[BATCH:]
 
         def landed(b, local):
             nonlocal done

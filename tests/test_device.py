@@ -88,6 +88,19 @@ class Identify(unittest.TestCase):
             device.identify(books, {A1}, self.work, log=lambda m: None)
         self.assertEqual(self.copied, ["Alpha - Ann.kfx"])
 
+    def test_misleading_filename_does_not_block_finding_the_real_file(self):
+        """A box set/omnibus that kept an old, ASIN-bearing filename after its
+        content was replaced must not stop the real file being found elsewhere."""
+        asin = "B0TESTBOX1"
+        (self.docs / f"Omnibus_{asin}.kfx").write_text("a different book entirely",
+                                                        encoding="ascii")
+        (self.docs / "Real title - Author.kfx").write_text(f"xx{asin}yy", encoding="ascii")
+        books = self.books()
+        device.identify(books, {asin}, self.work, log=lambda m: None)
+        got = {b.name: b.asin for b in books}
+        self.assertIsNone(got[f"Omnibus_{asin}.kfx"])
+        self.assertEqual(got["Real title - Author.kfx"], asin)
+
     def test_changed_file_is_copied_again(self):
         device.identify(self.books(), {A1, A2}, self.work, log=lambda m: None)
         (self.docs / "Alpha - Ann.kfx").write_text(f"new{A1}longer", encoding="ascii")
